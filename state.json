@@ -508,5 +508,15 @@
     "call-acdc-154-2025-04-03",
     "call-acde-208-2025-03-27"
   ],
-  "polls": {}
+  "polls": {
+    "glamsterdam:hoodi": {
+      "fork": "Glamsterdam",
+      "network": "Hoodi",
+      "time": "2026-12-15T19:12:24.000Z",
+      "milestone": null,
+      "messageId": 4,
+      "open": true,
+      "openedAt": "2026-12-02T22:10:29.110Z"
+    }
+  }
 }
