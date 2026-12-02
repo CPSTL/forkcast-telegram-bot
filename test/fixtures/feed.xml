@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Forkcast</title>
+    <link>https://forkcast.org</link>
+    <description>Updates on Ethereum network upgrades: EIP inclusion-stage changes and network activations.</description>
+    <atom:link href="https://forkcast.org/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>FOCIL Breakout #048 call published</title>
+      <link>https://forkcast.org/calls/focil/048/</link>
+      <guid isPermaLink="false">call-focil-048-2026-12-01</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>AllCoreDevs - Testing #105 call published</title>
+      <link>https://forkcast.org/calls/acdt/105/</link>
+      <guid isPermaLink="false">call-acdt-105-2026-11-30</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>AllCoreDevs - Consensus #192 call published</title>
+      <link>https://forkcast.org/calls/acdc/192/</link>
+      <guid isPermaLink="false">call-acdc-192-2026-11-26</guid>
+      <pubDate>Thu, 26 Nov 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>EIP-8483 (Post-Quantum Material Registration) is now Proposed for Hegotá</title>
+      <link>https://forkcast.org/eips/8483/</link>
+      <guid isPermaLink="false">eip-8483-proposed-2026-11-12</guid>
+      <pubDate>Thu, 12 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Fixture description with an &amp; ampersand and &lt;angle brackets&gt; to test escaping.</description>
+    </item>
+    <item>
+      <title>EIP-8198 (Quick Slots) is now Declined for Hegotá</title>
+      <link>https://forkcast.org/eips/8198/</link>
+      <guid isPermaLink="false">eip-8198-declined-2026-11-12</guid>
+      <pubDate>Thu, 12 Nov 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Glamsterdam Live on Sepolia Testnet</title>
+      <link>https://forkcast.org/networks/sepolia/</link>
+      <guid isPermaLink="false">event-glamsterdam-live-on-sepolia-testnet-2026-10-06</guid>
+      <pubDate>Tue, 06 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Fusaka Live on Mainnet</title>
+      <link>https://forkcast.org/networks/mainnet/</link>
+      <guid isPermaLink="false">event-fusaka-live-on-mainnet-2025-12-03</guid>
+      <pubDate>Wed, 03 Dec 2025 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

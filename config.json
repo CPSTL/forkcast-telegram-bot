@@ -1,0 +1,37 @@
+{
+  "feedUrl": "https://forkcast.org/feed.xml",
+  "maxItemAgeDays": 10,
+  "include": {
+    "calls": true,
+    "eipStageChanges": true,
+    "networkActivations": true
+  },
+  "callSeries": [],
+  "polls": {
+    "defaultDaysBefore": [14, 3],
+    "question": "{fork} activates on {network} in {countdown} ({when}). Are you ready?",
+    "questionNoDate": "{fork} is coming to {network}. Are you ready?",
+    "options": [
+      "Ready: clients upgraded / app tested",
+      "Working on it",
+      "Haven't started",
+      "Doesn't affect me",
+      "Just here for the results"
+    ]
+  },
+  "activations": [
+    {
+      "fork": "Glamsterdam",
+      "network": "Hoodi",
+      "time": "2026-12-15T19:12:24Z",
+      "daysBefore": [7, 1],
+      "source": "https://blog.ethereum.org/en/2026/12/01/glamsterdam-hoodi-reschedule"
+    },
+    {
+      "fork": "Glamsterdam",
+      "network": "Mainnet",
+      "time": null,
+      "source": "Not announced yet. Fill in time and source from blog.ethereum.org once it is."
+    }
+  ]
+}

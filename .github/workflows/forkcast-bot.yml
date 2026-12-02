@@ -1,0 +1,87 @@
+name: Forkcast Telegram bot
+
+on:
+  schedule:
+    # Hourly, at :17 to stay off the top of the hour when GitHub's scheduler is busiest.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to do
+        type: choice
+        options: [run, announce, poll, close-poll]
+        default: run
+      text:
+        description: 'announce: the message to post'
+        required: false
+      fork:
+        description: 'poll / close-poll: fork as written in config.json, e.g. Glamsterdam'
+        required: false
+      network:
+        description: 'poll / close-poll: network as written in config.json, e.g. Hoodi'
+        required: false
+      question:
+        description: 'poll: a custom question (leave fork and network empty)'
+        required: false
+      options:
+        description: 'poll: custom answers separated by |'
+        required: false
+      dry_run:
+        description: Dry run (print what would be sent, send nothing)
+        type: boolean
+        default: false
+      preview:
+        description: 'run + dry run: show how the N newest feed items would look'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forkcast-telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Inputs reach the bot as environment variables, never pasted into a
+      # shell command, so message text can't be run as code.
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BOT_COMMAND: ${{ inputs.command }}
+          BOT_TEXT: ${{ inputs.text }}
+          BOT_FORK: ${{ inputs.fork }}
+          BOT_NETWORK: ${{ inputs.network }}
+          BOT_QUESTION: ${{ inputs.question }}
+          BOT_OPTIONS: ${{ inputs.options }}
+          BOT_DRY_RUN: ${{ inputs.dry_run }}
+          BOT_PREVIEW: ${{ inputs.preview }}
+        run: node src/cli.mjs
+
+      # Runs even when the bot step reported a problem, so anything already
+      # posted is recorded and never posted twice.
+      - name: Save state
+        if: ${{ !cancelled() && inputs.dry_run != true }}
+        env:
+          GIT_AUTHOR_NAME: forkcast-bot
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: forkcast-bot
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          [ -f state.json ] || exit 0
+          git add state.json
+          if git diff --cached --quiet; then echo "No state changes."; exit 0; fi
+          git commit -m "bot: update state"
+          git pull --rebase
+          git push
