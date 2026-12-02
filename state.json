@@ -515,8 +515,30 @@
       "time": "2026-12-15T19:12:24.000Z",
       "milestone": null,
       "messageId": 4,
-      "open": true,
-      "openedAt": "2026-12-02T22:10:29.110Z"
+      "open": false,
+      "openedAt": "2026-12-02T22:10:29.110Z",
+      "results": [
+        {
+          "text": "Ready: clients upgraded / app tested",
+          "votes": 1
+        },
+        {
+          "text": "Working on it",
+          "votes": 0
+        },
+        {
+          "text": "Haven't started",
+          "votes": 0
+        },
+        {
+          "text": "Doesn't affect me",
+          "votes": 0
+        },
+        {
+          "text": "Just here for the results",
+          "votes": 0
+        }
+      ]
     }
   }
 }
