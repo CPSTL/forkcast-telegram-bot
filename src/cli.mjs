@@ -58,6 +58,13 @@ export function parseArgs(argv, env) {
 export function validateConfig(config) {
   const errors = [];
   if (typeof config.feedUrl !== 'string') errors.push('feedUrl must be a URL');
+  const hosts = config.allowedLinkHosts;
+  if (
+    hosts !== undefined &&
+    (!Array.isArray(hosts) || !hosts.length || hosts.some((h) => typeof h !== 'string' || !/^[a-z0-9.-]+\.[a-z]+$/i.test(h)))
+  ) {
+    errors.push('allowedLinkHosts must be a list of domain names, e.g. ["forkcast.org"]');
+  }
   const polls = config.polls ?? {};
   if (!Array.isArray(polls.options) || polls.options.length < 2 || polls.options.length > 10) {
     errors.push('polls.options needs 2 to 10 options');

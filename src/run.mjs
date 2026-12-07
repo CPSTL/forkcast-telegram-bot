@@ -1,8 +1,10 @@
-import { parseFeed, selectNewItems } from './feed.mjs';
+import { parseFeed, selectNewItems, isAllowedLink } from './feed.mjs';
 import { buildMessages, formatResults, pollQuestion, formatCountdown } from './format.mjs';
 import { activationKey, currentMilestone, planPolls } from './polls.mjs';
 
 const MAX_SEEN = 5000;
+
+export const DEFAULT_LINK_HOSTS = ['forkcast.org'];
 
 const INCLUDE_KEYS = { calls: 'call', eipStageChanges: 'eip', networkActivations: 'activation' };
 
@@ -24,7 +26,7 @@ export async function runScheduled({ config, state, now, fetchText, telegram, lo
   const problems = [];
 
   try {
-    await postFeed({ config, state, now, fetchText, telegram, log, preview });
+    problems.push(...(await postFeed({ config, state, now, fetchText, telegram, log, preview })));
   } catch (error) {
     problems.push(`feed: ${error.message}`);
     log(`Feed step failed: ${error.message}`);
@@ -43,15 +45,20 @@ export async function runScheduled({ config, state, now, fetchText, telegram, lo
   return { problems };
 }
 
+/** Posts new feed items. Returns problems worth failing the run over (it still posts what it can). */
 async function postFeed({ config, state, now, fetchText, telegram, log, preview }) {
   const items = parseFeed(await fetchText(config.feedUrl));
   if (!items.length) throw new Error('the feed has no items, which Forkcast never publishes; check feedUrl');
+  const allowedLinkHosts = config.allowedLinkHosts ?? DEFAULT_LINK_HOSTS;
 
   if (preview > 0) {
-    const newest = [...items].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, preview);
+    const newest = [...items]
+      .filter((item) => isAllowedLink(item.link, allowedLinkHosts))
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+      .slice(0, preview);
     log(`Preview: formatting the ${newest.length} newest feed items as if they were new.`);
     for (const message of buildMessages(newest.reverse())) await telegram.sendMessage(message.text, message);
-    return;
+    return [];
   }
 
   const seen = new Set(state.seenGuids ?? []);
@@ -64,18 +71,25 @@ async function postFeed({ config, state, now, fetchText, telegram, log, preview 
     state.feedSeededAt = now.toISOString();
     save();
     log(`First run: recorded ${items.length} existing feed items without posting. New items post from the next run.`);
-    return;
+    return [];
   }
 
-  const { fresh, skipped } = selectNewItems(items, seen, {
+  const { fresh, skipped, untrusted } = selectNewItems(items, seen, {
     now,
     maxItemAgeDays: config.maxItemAgeDays ?? 10,
     include: includeMap(config),
     callSeriesFilter: config.callSeries,
+    allowedLinkHosts,
   });
-  skipped.forEach((item) => seen.add(item.guid));
+  [...skipped, ...untrusted].forEach((item) => seen.add(item.guid));
   save();
   if (skipped.length) log(`Marked ${skipped.length} item(s) seen without posting (filtered out or too old).`);
+
+  // Reported once (they're now marked seen), so the run goes red and someone looks.
+  const problems = untrusted.map(
+    (item) => `feed: did not post "${item.title}" because its link (${item.link}) is outside ${allowedLinkHosts.join(', ')}`,
+  );
+  problems.forEach((problem) => log(problem));
 
   const messages = buildMessages(fresh);
   for (const message of messages) {
@@ -84,6 +98,7 @@ async function postFeed({ config, state, now, fetchText, telegram, log, preview 
     save();
   }
   log(fresh.length ? `Posted ${fresh.length} new item(s) in ${messages.length} message(s).` : 'No new feed items.');
+  return problems;
 }
 
 /**

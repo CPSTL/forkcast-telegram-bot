@@ -66,3 +66,29 @@ test('kind switches and the call series filter skip items', () => {
     ['acdc', 'acdt'],
   );
 });
+
+test('only https links on allowed hosts pass the link check', async () => {
+  const { isAllowedLink } = await import('../src/feed.mjs');
+  const hosts = ['forkcast.org'];
+  assert.equal(isAllowedLink('https://forkcast.org/calls/acdc/192/', hosts), true);
+  assert.equal(isAllowedLink('https://www.forkcast.org/eips/8037/', hosts), true);
+  assert.equal(isAllowedLink(undefined, hosts), true);
+  assert.equal(isAllowedLink('http://forkcast.org/calls/acdc/192/', hosts), false);
+  assert.equal(isAllowedLink('https://forkcast.org.evil.example/upgrade', hosts), false);
+  assert.equal(isAllowedLink('https://evilforkcast.org/', hosts), false);
+  assert.equal(isAllowedLink('javascript:alert(1)', hosts), false);
+  assert.equal(isAllowedLink('not a url', hosts), false);
+});
+
+test('items linking outside the allowed hosts are held back, not posted', () => {
+  const items = parseFeed(xml);
+  items[0].link = 'https://forkcast-upgrade.example/download';
+  const { fresh, untrusted } = selectNewItems(items, new Set(), {
+    now: new Date('2026-12-01T18:00:00Z'),
+    maxItemAgeDays: 400,
+    include: ALL,
+    allowedLinkHosts: ['forkcast.org'],
+  });
+  assert.deepEqual(untrusted.map((i) => i.guid), ['call-focil-048-2026-12-01']);
+  assert.ok(!fresh.some((i) => i.guid === 'call-focil-048-2026-12-01'));
+});

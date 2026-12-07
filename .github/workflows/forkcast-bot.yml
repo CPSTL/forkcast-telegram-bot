@@ -2,7 +2,8 @@ name: Forkcast Telegram bot
 
 on:
   schedule:
-    # Hourly, at :17 to stay off the top of the hour when GitHub's scheduler is busiest.
+    # Every 15 minutes, off the top of the hour. GitHub runs schedules best effort and
+    # skips many runs on new repositories, so asking often raises the odds one gets through.
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:

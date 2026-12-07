@@ -1,5 +1,6 @@
 {
   "feedUrl": "https://forkcast.org/feed.xml",
+  "allowedLinkHosts": ["forkcast.org"],
   "maxItemAgeDays": 10,
   "include": {
     "calls": true,

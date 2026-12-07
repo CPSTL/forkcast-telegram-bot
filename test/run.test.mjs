@@ -190,3 +190,23 @@ test('CLI dry-run preview prints formatted messages and writes no state', async 
 test('CLI refuses to send without credentials', async () => {
   await assert.rejects(cli(['announce', '--text', 'hi']), (error) => /TELEGRAM_BOT_TOKEN/.test(error.stderr));
 });
+
+test('a feed item with an outside link is never posted and fails the run once', async () => {
+  const state = {};
+  const now = new Date('2026-12-03T18:00:00Z');
+  await runScheduled({ config: baseConfig, state, now, fetchText: async () => xml, telegram: fakeTelegram(), log: quiet });
+  const evil = withNewCall.replace('https://forkcast.org/calls/acde/230/', 'https://forkcast-upgrade.example/acde/230/');
+  const telegram = fakeTelegram();
+  const first = await runScheduled({ config: baseConfig, state, now, fetchText: async () => evil, telegram, log: quiet });
+  assert.equal(telegram.sent.length, 0);
+  assert.equal(first.problems.length, 1);
+  assert.match(first.problems[0], /outside forkcast\.org/);
+  const again = await runScheduled({ config: baseConfig, state, now, fetchText: async () => evil, telegram, log: quiet });
+  assert.deepEqual(again.problems, [], 'reported once, then marked seen');
+});
+
+test('config validation rejects a malformed allowedLinkHosts', () => {
+  const bad = structuredClone(baseConfig);
+  bad.allowedLinkHosts = ['https://forkcast.org/'];
+  assert.ok(validateConfig(bad).some((e) => e.includes('allowedLinkHosts')));
+});
