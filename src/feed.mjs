@@ -38,6 +38,16 @@ export function classify(guid) {
   return 'eip';
 }
 
+/**
+ * Where Forkcast keeps a call's files, relative to forkcast.org/artifacts:
+ * link /calls/acdc/192/ + guid ending 2026-11-26 -> "acdc/2026-11-26_192".
+ */
+export function callArtifactPath(item) {
+  const call = (item.link ?? '').match(/\/calls\/([^/]+)\/([^/]+)\/?$/);
+  const date = (item.guid ?? '').match(/(\d{4}-\d{2}-\d{2})$/);
+  return call && date ? `${call[1]}/${date[1]}_${call[2]}` : undefined;
+}
+
 /** "https://forkcast.org/calls/acdc/192/" -> "acdc" */
 export function callSeries(link) {
   const match = (link ?? '').match(/\/calls\/([^/]+)\//);

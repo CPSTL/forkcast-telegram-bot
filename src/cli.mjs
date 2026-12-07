@@ -66,6 +66,13 @@ export function validateConfig(config) {
   ) {
     errors.push('allowedLinkHosts must be a list of domain names, e.g. ["forkcast.org"]');
   }
+  if (config.waitForCallReview !== undefined && typeof config.waitForCallReview !== 'boolean') {
+    errors.push('waitForCallReview must be true or false');
+  }
+  const maxWait = config.callReviewMaxWaitHours;
+  if (maxWait !== undefined && !(typeof maxWait === 'number' && maxWait > 0)) {
+    errors.push('callReviewMaxWaitHours must be a positive number of hours');
+  }
   const polls = config.polls ?? {};
   if (!Array.isArray(polls.options) || polls.options.length < 2 || polls.options.length > 10) {
     errors.push('polls.options needs 2 to 10 options');

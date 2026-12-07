@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { parseFeed, selectNewItems, isAllowedLink } from './feed.mjs';
-import { buildMessages, formatResults, pollQuestion, formatCountdown } from './format.mjs';
+import { parseFeed, selectNewItems, isAllowedLink, callArtifactPath } from './feed.mjs';
+import { buildMessages, formatResults, pollQuestion, formatCountdown, callName } from './format.mjs';
 import { activationKey, currentMilestone, planPolls } from './polls.mjs';
 
 const MAX_SEEN = 5000;
@@ -92,14 +92,75 @@ async function postFeed({ config, state, now, fetchText, telegram, log, preview 
   );
   problems.forEach((problem) => log(problem));
 
-  const messages = buildMessages(fresh);
+  const ready = await waitForCallReview({ fresh, config, state, now, fetchText, log });
+  const messages = buildMessages(ready);
   for (const message of messages) {
     await telegram.sendMessage(message.text, message);
     message.guids.forEach((guid) => seen.add(guid));
     save();
   }
-  log(fresh.length ? `Posted ${fresh.length} new item(s) in ${messages.length} message(s).` : 'No new feed items.');
+  log(ready.length ? `Posted ${ready.length} new item(s) in ${messages.length} message(s).` : 'No new feed items to post.');
   return problems;
+}
+
+const ARTIFACTS_URL = 'https://forkcast.org/artifacts';
+
+/**
+ * Forkcast publishes a call's page automatically, then a review round polishes
+ * the transcript, fact-checks the summary and adds notes, usually within an
+ * hour. notes.json only exists once that round is done, so a call waits until
+ * it does, rather than pointing readers at an unchecked summary. A call still
+ * without notes after callReviewMaxWaitHours posts anyway, so one odd call
+ * can't block the channel. Held calls aren't marked seen, so every run checks
+ * them again; state.callsAwaitingReview remembers when each started waiting.
+ */
+async function waitForCallReview({ fresh, config, state, now, fetchText, log }) {
+  if (config.waitForCallReview === false) {
+    delete state.callsAwaitingReview;
+    return fresh;
+  }
+  const maxWaitHours = config.callReviewMaxWaitHours ?? 24;
+  const waitingSince = state.callsAwaitingReview ?? {};
+  const ready = [];
+  const stillWaiting = {};
+
+  for (const item of fresh) {
+    if (item.kind !== 'call') {
+      ready.push(item);
+      continue;
+    }
+    const path = callArtifactPath(item);
+    if (path && (await hasReviewNotes(`${ARTIFACTS_URL}/${path}/notes.json`, fetchText))) {
+      ready.push(item);
+      continue;
+    }
+    const since = waitingSince[item.guid] ?? now.toISOString();
+    if (now.getTime() - new Date(since).getTime() >= maxWaitHours * 3_600_000) {
+      log(`Posting ${callName(item)} without Forkcast's review signal: still no notes.json after ${maxWaitHours} hours.`);
+      ready.push(item);
+    } else {
+      stillWaiting[item.guid] = since;
+    }
+  }
+
+  const held = Object.keys(stillWaiting);
+  if (held.length) {
+    state.callsAwaitingReview = stillWaiting;
+    log(`Holding ${held.length} call(s) until Forkcast finishes reviewing them: ${held.join(', ')}`);
+  } else {
+    delete state.callsAwaitingReview;
+  }
+  return ready;
+}
+
+/** True once the review notes exist and are real JSON (a placeholder page would not parse). */
+async function hasReviewNotes(url, fetchText) {
+  try {
+    JSON.parse(await fetchText(url));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

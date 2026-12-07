@@ -1,6 +1,8 @@
 {
   "feedUrl": "https://forkcast.org/feed.xml",
   "allowedLinkHosts": ["forkcast.org"],
+  "waitForCallReview": true,
+  "callReviewMaxWaitHours": 24,
   "maxItemAgeDays": 10,
   "include": {
     "calls": true,

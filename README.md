@@ -42,7 +42,7 @@ flowchart LR
 
 Each run:
 
-1. Reads Forkcast's RSS feed and compares it with `state.json`. Anything new is posted once, and recorded so it never posts again.
+1. Reads Forkcast's RSS feed and compares it with `state.json`. Anything new is posted once, and recorded so it never posts again. Calls wait until Forkcast has finished reviewing them (see below).
 2. Checks the poll schedule in `config.json`, sending or closing polls whose time has come.
 3. Commits `state.json` back to the repo if anything changed.
 
@@ -51,6 +51,7 @@ The same workflow has a **Run workflow** form on GitHub for posting by hand: an 
 ## Design choices
 
 - **The feed, not the website.** Forkcast publishes `feed.xml` with stable IDs for every item, so the bot never scrapes pages and never double-posts.
+- **Calls wait for Forkcast's review.** A call's page publishes automatically, then a review round polishes the transcript, fact-checks the summary and adds notes, usually within an hour. That round writes `notes.json`, so the bot holds each call until `forkcast.org/artifacts/<series>/<date>_<number>/notes.json` exists, posting anyway after `callReviewMaxWaitHours` so one odd call can't block the channel. If Forkcast starts adding calls to the feed only after review, this check simply passes straight away.
 - **Links, never summaries.** Forkcast keeps its AI-generated call summaries out of the feed because they get a QA pass after publishing. A Telegram post can't be un-sent from people's notifications, so the bot follows the same rule and links to the call page instead.
 - **Poll dates are entered by hand.** Forkcast's upgrade dates are projections ("never an announced date", in its own code), and newly announced dates reach it days after the EF blog. Each activation in `config.json` carries the `source` it came from.
 - **Only forkcast.org links.** An item linking anywhere else (a tampered feed, a phishing link) is held back and the run fails, so a person looks.
@@ -62,7 +63,7 @@ The same workflow has a **Run workflow** form on GitHub for posting by hand: an 
 | Path | What's in it |
 | --- | --- |
 | `src/cli.mjs` | Entry point: commands, settings validation, loading and saving `state.json` |
-| `src/run.mjs` | One scheduled run: post new feed items, then send or close polls |
+| `src/run.mjs` | One scheduled run: post new feed items (holding calls until reviewed), then send or close polls |
 | `src/feed.mjs` | Reads the RSS feed and picks which items are new, allowed and recent |
 | `src/polls.mjs` | Works out which poll is due for each activation |
 | `src/format.mjs` | Message, digest, poll and results text |
@@ -108,6 +109,8 @@ Tick **Dry run** to see the result in the run's log without sending anything. Fo
 | --- | --- |
 | `feedUrl` | The feed to read |
 | `allowedLinkHosts` | Sites the bot may link to |
+| `waitForCallReview` | Hold each call until Forkcast's review notes exist (`true` by default) |
+| `callReviewMaxWaitHours` | Post a held call anyway after this many hours (24 by default) |
 | `include` | Turn off a whole type: `calls`, `eipStageChanges`, `networkActivations` |
 | `callSeries` | Only post these call series, e.g. `["acdc", "acde", "acdt"]`. Empty means all |
 | `maxItemAgeDays` | Items older than this are never posted |

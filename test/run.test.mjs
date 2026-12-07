@@ -47,6 +47,17 @@ function fakeTelegram({ failMessages = 0 } = {}) {
   };
 }
 
+/** A fake forkcast.org: the feed, plus notes.json for calls whose review is done. */
+function site(feed, { reviewed = () => true } = {}) {
+  return async (url) => {
+    if (url.endsWith('/notes.json')) {
+      if (reviewed(url)) return '{"notes": []}';
+      throw new Error(`GET ${url} returned HTTP 404`);
+    }
+    return feed;
+  };
+}
+
 const withNewCall = xml.replace(
   '<item>',
   `<item>
@@ -74,7 +85,7 @@ test('config validation catches bad times and options', () => {
 test('first run records the feed without posting, later runs post only new items', async () => {
   const state = {};
   const telegram = fakeTelegram();
-  const fetchText = async () => xml;
+  const fetchText = site(xml);
   const now = new Date('2026-12-01T18:00:00Z');
   await runScheduled({ config: baseConfig, state, now, fetchText, telegram, log: quiet });
   assert.equal(telegram.sent.length, 0);
@@ -84,7 +95,7 @@ test('first run records the feed without posting, later runs post only new items
   assert.equal(telegram.sent.length, 0, 'no repeats');
 
   const later = new Date('2026-12-03T18:00:00Z');
-  await runScheduled({ config: baseConfig, state, now: later, fetchText: async () => withNewCall, telegram, log: quiet });
+  await runScheduled({ config: baseConfig, state, now: later, fetchText: site(withNewCall), telegram, log: quiet });
   assert.equal(telegram.sent.length, 1);
   assert.match(telegram.sent[0].text, /AllCoreDevs - Execution #230/);
 });
@@ -92,14 +103,14 @@ test('first run records the feed without posting, later runs post only new items
 test('a failed send leaves the item unseen so the next run retries it', async () => {
   const state = {};
   const now = new Date('2026-12-03T18:00:00Z');
-  await runScheduled({ config: baseConfig, state, now, fetchText: async () => xml, telegram: fakeTelegram(), log: quiet });
+  await runScheduled({ config: baseConfig, state, now, fetchText: site(xml), telegram: fakeTelegram(), log: quiet });
 
   const flaky = fakeTelegram({ failMessages: 1 });
-  const first = await runScheduled({ config: baseConfig, state, now, fetchText: async () => withNewCall, telegram: flaky, log: quiet });
+  const first = await runScheduled({ config: baseConfig, state, now, fetchText: site(withNewCall), telegram: flaky, log: quiet });
   assert.equal(first.problems.length, 1);
   assert.ok(!state.seenGuids.includes('call-acde-230-2026-12-03'));
 
-  const retry = await runScheduled({ config: baseConfig, state, now, fetchText: async () => withNewCall, telegram: flaky, log: quiet });
+  const retry = await runScheduled({ config: baseConfig, state, now, fetchText: site(withNewCall), telegram: flaky, log: quiet });
   assert.deepEqual(retry.problems, []);
   assert.equal(flaky.sent.length, 1);
   assert.ok(state.seenGuids.includes('call-acde-230-2026-12-03'));
@@ -125,7 +136,7 @@ test('a feed outage does not stop polls', async () => {
 test('poll lifecycle for Glamsterdam on Hoodi: 7 days, 1 day, close at activation', async () => {
   const state = { feedSeededAt: 'x', seenGuids: [] };
   const telegram = fakeTelegram();
-  const fetchText = async () => xml;
+  const fetchText = site(xml);
   const run = (iso) => runScheduled({ config: baseConfig, state, now: new Date(iso), fetchText, telegram, log: quiet });
 
   await run('2026-12-08T19:17:00Z');
@@ -162,7 +173,7 @@ test('manual poll for an undated activation stays open until close-poll', async 
   assert.equal(telegram.sent[0].question, 'Glamsterdam is coming to Mainnet. Are you ready?');
   assert.equal(state.polls['glamsterdam:mainnet'].manual, true);
 
-  await runScheduled({ config: baseConfig, state, now, fetchText: async () => xml, telegram, log: quiet });
+  await runScheduled({ config: baseConfig, state, now, fetchText: site(xml), telegram, log: quiet });
   assert.equal(state.polls['glamsterdam:mainnet'].open, true);
 
   await closePoll({ state, telegram, key: 'glamsterdam:mainnet', reason: 'manual', log: quiet });
@@ -194,14 +205,14 @@ test('CLI refuses to send without credentials', async () => {
 test('a feed item with an outside link is never posted and fails the run once', async () => {
   const state = {};
   const now = new Date('2026-12-03T18:00:00Z');
-  await runScheduled({ config: baseConfig, state, now, fetchText: async () => xml, telegram: fakeTelegram(), log: quiet });
+  await runScheduled({ config: baseConfig, state, now, fetchText: site(xml), telegram: fakeTelegram(), log: quiet });
   const evil = withNewCall.replace('https://forkcast.org/calls/acde/230/', 'https://forkcast-upgrade.example/acde/230/');
   const telegram = fakeTelegram();
-  const first = await runScheduled({ config: baseConfig, state, now, fetchText: async () => evil, telegram, log: quiet });
+  const first = await runScheduled({ config: baseConfig, state, now, fetchText: site(evil), telegram, log: quiet });
   assert.equal(telegram.sent.length, 0);
   assert.equal(first.problems.length, 1);
   assert.match(first.problems[0], /outside forkcast\.org/);
-  const again = await runScheduled({ config: baseConfig, state, now, fetchText: async () => evil, telegram, log: quiet });
+  const again = await runScheduled({ config: baseConfig, state, now, fetchText: site(evil), telegram, log: quiet });
   assert.deepEqual(again.problems, [], 'reported once, then marked seen');
 });
 
@@ -209,4 +220,62 @@ test('config validation rejects a malformed allowedLinkHosts', () => {
   const bad = structuredClone(baseConfig);
   bad.allowedLinkHosts = ['https://forkcast.org/'];
   assert.ok(validateConfig(bad).some((e) => e.includes('allowedLinkHosts')));
+});
+
+test('a call waits for Forkcast review notes, then posts', async () => {
+  const state = {};
+  const telegram = fakeTelegram();
+  let reviewed = false;
+  const fetchText = site(withNewCall, { reviewed: () => reviewed });
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T10:00:00Z'), fetchText: site(xml), telegram, log: quiet });
+
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T15:00:00Z'), fetchText, telegram, log: quiet });
+  assert.equal(telegram.sent.length, 0, 'held while notes.json is missing');
+  assert.equal(state.callsAwaitingReview['call-acde-230-2026-12-03'], '2026-12-03T15:00:00.000Z');
+  assert.ok(!state.seenGuids.includes('call-acde-230-2026-12-03'));
+
+  reviewed = true;
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T16:00:00Z'), fetchText, telegram, log: quiet });
+  assert.equal(telegram.sent.length, 1);
+  assert.match(telegram.sent[0].text, /AllCoreDevs - Execution #230/);
+  assert.equal(state.callsAwaitingReview, undefined);
+});
+
+test('the review check asks for the right notes.json address', async () => {
+  const asked = [];
+  const state = {};
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T10:00:00Z'), fetchText: site(xml), telegram: fakeTelegram(), log: quiet });
+  const fetchText = site(withNewCall, { reviewed: (url) => (asked.push(url), true) });
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T16:00:00Z'), fetchText, telegram: fakeTelegram(), log: quiet });
+  assert.deepEqual(asked, ['https://forkcast.org/artifacts/acde/2026-12-03_230/notes.json']);
+});
+
+test('a call with no review notes posts anyway after the maximum wait', async () => {
+  const state = {};
+  const telegram = fakeTelegram();
+  const never = site(withNewCall, { reviewed: () => false });
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T10:00:00Z'), fetchText: site(xml), telegram, log: quiet });
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T15:00:00Z'), fetchText: never, telegram, log: quiet });
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-04T14:59:00Z'), fetchText: never, telegram, log: quiet });
+  assert.equal(telegram.sent.length, 0, 'still inside 24 hours');
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-04T15:00:00Z'), fetchText: never, telegram, log: quiet });
+  assert.equal(telegram.sent.length, 1);
+});
+
+test('a placeholder page instead of real notes does not count as reviewed', async () => {
+  const state = {};
+  const telegram = fakeTelegram();
+  const fakePage = async (url) => (url.endsWith('/notes.json') ? '<!doctype html><title>Forkcast</title>' : withNewCall);
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T10:00:00Z'), fetchText: site(xml), telegram, log: quiet });
+  await runScheduled({ config: baseConfig, state, now: new Date('2026-12-03T15:00:00Z'), fetchText: fakePage, telegram, log: quiet });
+  assert.equal(telegram.sent.length, 0);
+});
+
+test('turning the review wait off posts calls straight away', async () => {
+  const state = {};
+  const telegram = fakeTelegram();
+  const config = { ...baseConfig, waitForCallReview: false };
+  await runScheduled({ config, state, now: new Date('2026-12-03T10:00:00Z'), fetchText: site(xml), telegram, log: quiet });
+  await runScheduled({ config, state, now: new Date('2026-12-03T15:00:00Z'), fetchText: site(withNewCall, { reviewed: () => false }), telegram, log: quiet });
+  assert.equal(telegram.sent.length, 1);
 });

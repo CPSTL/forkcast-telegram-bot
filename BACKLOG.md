@@ -7,6 +7,7 @@ Phase 1 is a simple channel, Ethereum Upgrade News: Forkcast updates plus readin
 - [x] Setup, dry-run preview, go live
 - [x] Poll test: send, close, results post
 - [x] Make the repo public so GitHub runs the schedule, and ask every 15 minutes
+- [x] Hold call posts until Forkcast's review round finishes (`notes.json`), per Forkcast's maintainer
 - [ ] Watch whether scheduled runs become regular (about three a day on the hourly schedule)
 - [ ] First readiness poll, Glamsterdam on Hoodi, 7 days out (Dec 8), then the 1-day poll (Dec 14) and the close at activation (Dec 15, 19:12 UTC)
 - [ ] Add the Glamsterdam mainnet time and source to `config.json` once it's announced on blog.ethereum.org

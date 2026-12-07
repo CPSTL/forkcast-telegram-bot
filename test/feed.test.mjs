@@ -92,3 +92,12 @@ test('items linking outside the allowed hosts are held back, not posted', () => 
   assert.deepEqual(untrusted.map((i) => i.guid), ['call-focil-048-2026-12-01']);
   assert.ok(!fresh.some((i) => i.guid === 'call-focil-048-2026-12-01'));
 });
+
+test('callArtifactPath maps a call item to its Forkcast artifact folder', async () => {
+  const { callArtifactPath } = await import('../src/feed.mjs');
+  const acdc = parseFeed(xml).find((i) => i.guid === 'call-acdc-192-2026-11-26');
+  assert.equal(callArtifactPath(acdc), 'acdc/2026-11-26_192');
+  const focil = parseFeed(xml).find((i) => i.guid === 'call-focil-048-2026-12-01');
+  assert.equal(callArtifactPath(focil), 'focil/2026-12-01_048');
+  assert.equal(callArtifactPath({ link: 'https://forkcast.org/eips/1/', guid: 'eip-1-x' }), undefined);
+});
