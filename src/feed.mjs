@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Reads the RSS feed Forkcast publishes at https://forkcast.org/feed.xml.
 //
 // Forkcast builds that feed itself (src/domain/feed/feed.ts in ethereum/forkcast)

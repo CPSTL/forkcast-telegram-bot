@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Minimal Telegram Bot API client. In a dry run nothing is sent: each call is
 // printed and a stand-in result returned, so the rest of the bot runs as usual.
 

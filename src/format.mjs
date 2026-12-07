@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Telegram message text, in Telegram's HTML parse mode.
 
 export const TELEGRAM_TEXT_LIMIT = 4096;

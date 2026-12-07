@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { parseFeed, selectNewItems, isAllowedLink } from './feed.mjs';
 import { buildMessages, formatResults, pollQuestion, formatCountdown } from './format.mjs';
 import { activationKey, currentMilestone, planPolls } from './polls.mjs';

@@ -11,5 +11,6 @@
     "start": "node src/cli.mjs",
     "preview": "node src/cli.mjs run --dry-run --preview 5",
     "test": "node --test"
-  }
+  },
+  "license": "AGPL-3.0-or-later"
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Entry point. Commands:
 //   run                                   post new Forkcast items, send or close scheduled polls (default)
 //   announce --text "..."                 post your own message to the channel

@@ -156,4 +156,6 @@ Requires Node 20 or later. No `npm install` needed.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Copyright (C) 2026 Charles St. Louis
+
+Free software under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later), the same license as Forkcast. You can use, study, change and share it, and anyone who runs a modified version for others, including as a network service, must share their source under the same terms.

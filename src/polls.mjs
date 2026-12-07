@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Readiness polls, driven by the confirmed activation schedule in config.json.
 //
 // Forkcast's own data is not used for this on purpose: its upgrade dates are
