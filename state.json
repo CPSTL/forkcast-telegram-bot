@@ -515,7 +515,14 @@
     "eip-1930-proposed-2026-12-03",
     "eip-8455-proposed-2026-12-03",
     "eip-8456-proposed-2026-12-03",
-    "call-etm-013-2026-12-09"
+    "call-etm-013-2026-12-09",
+    "eip-7805-declined-2026-12-10",
+    "eip-8334-declined-2026-12-10",
+    "eip-8365-scheduled-2026-12-10",
+    "eip-8383-declined-2026-12-10",
+    "eip-8411-declined-2026-12-10",
+    "eip-8483-scheduled-2026-12-10",
+    "call-acdc-193-2026-12-10"
   ],
   "polls": {
     "glamsterdam:hoodi": {
