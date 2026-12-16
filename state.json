@@ -525,7 +525,11 @@
     "call-acdc-193-2026-12-10",
     "call-pqcl-009-2026-12-11",
     "call-acdt-107-2026-12-14",
-    "call-rpc-040-2026-12-14"
+    "call-rpc-040-2026-12-14",
+    "event-hegot-devnet-0-launches-2026-12-14",
+    "event-glamsterdam-live-on-hoodi-testnet-2026-12-15",
+    "call-pqai-001-2026-12-15",
+    "call-pqcl-010-2026-12-15"
   ],
   "polls": {
     "glamsterdam:hoodi": {
@@ -534,8 +538,30 @@
       "time": "2026-12-15T19:12:24.000Z",
       "milestone": 1,
       "messageId": 16,
-      "open": true,
-      "openedAt": "2026-12-14T21:29:12.355Z"
+      "open": false,
+      "openedAt": "2026-12-14T21:29:12.355Z",
+      "results": [
+        {
+          "text": "Ready: clients upgraded / app tested",
+          "votes": 0
+        },
+        {
+          "text": "Working on it",
+          "votes": 1
+        },
+        {
+          "text": "Haven't started",
+          "votes": 0
+        },
+        {
+          "text": "Doesn't affect me",
+          "votes": 0
+        },
+        {
+          "text": "Just here for the results",
+          "votes": 0
+        }
+      ]
     }
   }
 }
