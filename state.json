@@ -566,7 +566,8 @@
     "call-acdc-194-2026-12-22",
     "eip-4758-scheduled-2026-12-22",
     "eip-8558-scheduled-2026-12-22",
-    "eip-8560-scheduled-2026-12-22"
+    "eip-8560-scheduled-2026-12-22",
+    "call-acdt-109-2026-12-28"
   ],
   "polls": {
     "glamsterdam:hoodi": {
@@ -600,8 +601,5 @@
         }
       ]
     }
-  },
-  "callsAwaitingReview": {
-    "call-acdt-109-2026-12-28": "2026-12-28T16:16:21.704Z"
   }
 }
