@@ -567,7 +567,10 @@
     "eip-4758-scheduled-2026-12-22",
     "eip-8558-scheduled-2026-12-22",
     "eip-8560-scheduled-2026-12-22",
-    "call-acdt-109-2026-12-28"
+    "call-acdt-109-2026-12-28",
+    "event-hegot-devnet-1-launches-2026-12-29",
+    "eip-4758-declined-2026-12-29",
+    "call-acde-252-2026-12-29"
   ],
   "polls": {
     "glamsterdam:hoodi": {
