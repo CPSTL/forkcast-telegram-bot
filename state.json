@@ -570,7 +570,8 @@
     "call-acdt-109-2026-12-28",
     "event-hegot-devnet-1-launches-2026-12-29",
     "eip-4758-declined-2026-12-29",
-    "call-acde-252-2026-12-29"
+    "call-acde-252-2026-12-29",
+    "call-one-off-2361-001-2026-12-30"
   ],
   "polls": {
     "glamsterdam:hoodi": {
@@ -604,8 +605,5 @@
         }
       ]
     }
-  },
-  "callsAwaitingReview": {
-    "call-one-off-2361-001-2026-12-30": "2026-12-30T18:07:27.801Z"
   }
 }
